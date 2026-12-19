@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- لوحتي (My Board): a picture schedule of the session and a token board, for children with autism. Saved on this device only. -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8fafc">
+<meta name="description" content="جدول مصوّر للجلسة ولوحة نجوم للأطفال. أحمد غانم، أخصائي النطق واللغة.">
+<title>لوحتي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/cards.js" defer></script>
+<script src="assets/sound.js" defer></script>
+<script src="assets/photos.js" defer></script>
+<script src="assets/app.js" defer></script>
+</head>
+<body>
+<header class="top"><img src="assets/icons/icon-192.png" alt=""><h1>لوحتي</h1><span class="sp"></span>
+  <button type="button" class="ic edit-only" id="about-btn" aria-label="عن التطبيق"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/></svg></button>
+  <button type="button" class="ic" id="lock"></button></header>
+<main><section id="schedule" aria-label="جدولي"></section><section id="tokens" aria-label="نجومي" hidden></section></main>
+<nav class="tabs" aria-label="الأقسام">
+  <button type="button" data-tab="schedule"><svg viewBox="0 0 24 24"><rect x="3.500" y="3" width="7" height="5" rx="1.500"/><rect x="3.500" y="9.800" width="7" height="5" rx="1.500"/><rect x="3.500" y="16.500" width="7" height="5" rx="1.500"/><path d="M14.500 5.500h6M14.500 12.300h6M14.500 19h6"/></svg><span>جدولي</span></button>
+  <button type="button" data-tab="tokens"><svg viewBox="0 0 24 24"><path d="M12 3l2.800 5.700 6.200.9-4.500 4.400 1.100 6.200L12 17.300l-5.600 2.900 1.100-6.200L3 9.600l6.200-.9z"/></svg><span>نجومي</span></button>
+</nav>
+<dialog id="picker" aria-labelledby="pk-title"></dialog>
+<dialog id="small" aria-labelledby="sm-title"></dialog>
+<p id="say" class="sr" role="status"></p>
+</body>
+</html>
