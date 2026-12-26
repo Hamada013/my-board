@@ -1,5 +1,6 @@
 /* لوحتي. Two tabs: «جدولي» (the session in pictures) and «نجومي» (tokens towards a reward). The lock hides every editing control; it opens
-   with the therapist code and stays as it was left. A child can never lose a token: only the unlocked «تراجع» takes a wrong tap back. */
+   with the therapist code and stays as it was left. On a family's device (assets/suite-child.js) there is no lock and no code: a pen opens the
+   editing after a small sum, and a check hands the board back to the child. A child can never lose a token: only the unlocked «تراجع» takes a wrong tap back. */
 (() => {
     'use strict';
     const $ = (s, el = document) => el.querySelector(s), S = window.BoardSound, P = window.BoardPhotos, KEY = 'my-board-v1';
@@ -15,6 +16,7 @@
     const CARDS = new Map([...GROUPS.flatMap(g => g.cards), ...TOKENS].map(c => [c.id, c]));
     let st = { open: true, tab: 'schedule', steps: [...READY], done: 0, look: 'strip', n: 5, v: 0, tlook: 'slots', token: 'c38_2', sound: 'bell', reward: null, photos: [], saved: [] };
     try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* first time */ }
+    const family = () => !!window.SuiteChild?.family;
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } };
     const photo = id => st.photos.find(p => p.id === id), known = id => CARDS.has(id) || !!photo(id), nameOf = id => CARDS.get(id)?.name || photo(id)?.name || '';
     const src = id => id.startsWith('p_') ? P.url(id) || '' : id.startsWith('a_') ? `assets/apps/${id.slice(2)}.webp` : `assets/cards/${id}.webp`;
@@ -145,12 +147,17 @@
         if (!kept && sure !== 'l' + k) { sure = 'l' + k; return savedWindow('الجدول الحالي غير محفوظ. اضغط مرة ثانية لفتح هذا بدلاً منه.'); }
         sure = ''; st.steps = [...steps]; st.done = 0; save(); sm.close();
     }
+    function sumWindow() {
+        const a = 2 + Math.floor(Math.random() * 7), b = 2 + Math.floor(Math.random() * 7);
+        sm.innerHTML = `<form class="code"><h2 id="sm-title">للأهل</h2><label for="sum">كم يساوي <bdi dir="ltr">${a} + ${b}</bdi>؟</label><input id="sum" type="text" inputmode="numeric" autocomplete="off" maxlength="2"><p role="alert"></p><div><button type="submit" class="go">فتح</button><button type="button" class="tool" data-sm="close"><span>إلغاء</span></button></div></form>`; sm.showModal(); $('#sum').focus();
+        $('form', sm).onsubmit = e => { e.preventDefault(); if (Number($('#sum').value.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)) || NaN) !== a + b) { $('[role=alert]', sm).textContent = 'حاول مرة ثانية.'; return $('#sum').select(); } st.open = true; save(); sm.close(); };
+    }
     function codeWindow() {
         sm.innerHTML = `<form class="code"><h2 id="sm-title">رمز المعالج</h2><input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="رمز المعالج"><p role="alert"></p><div><button type="submit" class="go">فتح</button><button type="button" class="tool" data-sm="close"><span>إلغاء</span></button></div></form>`; sm.showModal(); $('#pin').focus();
         $('form', sm).onsubmit = e => { e.preventDefault(); if ($('#pin').value.replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)) !== '013') { $('[role=alert]', sm).textContent = 'الرمز غير صحيح.'; return $('#pin').select(); } st.open = true; save(); sm.close(); };
     }
     function aboutWindow() {
-        sm.innerHTML = `<header><h2 id="sm-title">لوحتي</h2><button type="button" class="go" data-sm="close">تم</button></header><ul class="how"><li>رتّب صور الجلسة من «تعديل الصور».</li><li>احفظ لكل طفل جدوله في «جداولي».</li><li>إذا تغيّرت الخطة اضغط «تغيير»، وأرِ الطفل الصورة القديمة والجديدة.</li><li>يضغط الطفل الصورة الكبيرة عندما ينتهي.</li><li>في «نجومي» يختار الطفل المكافأة أولاً، ثم يضع الشكل بعد كل نجاح.</li><li>لا تُسحب النجوم من الطفل. «تراجع» لتصحيح ضغطة بالخطأ فقط.</li><li>اضغط القفل قبل إعطاء الجهاز للطفل. رمز الفتح هو رمز المعالج.</li><li>الصور والجدول محفوظة على هذا الجهاز فقط.</li></ul>
+        sm.innerHTML = `<header><h2 id="sm-title">لوحتي</h2><button type="button" class="go" data-sm="close">تم</button></header><ul class="how"><li>رتّب صور الجلسة من «تعديل الصور».</li><li>احفظ لكل طفل جدوله في «جداولي».</li><li>إذا تغيّرت الخطة اضغط «تغيير»، وأرِ الطفل الصورة القديمة والجديدة.</li><li>يضغط الطفل الصورة الكبيرة عندما ينتهي.</li><li>في «نجومي» يختار الطفل المكافأة أولاً، ثم يضع الشكل بعد كل نجاح.</li><li>لا تُسحب النجوم من الطفل. «تراجع» لتصحيح ضغطة بالخطأ فقط.</li><li>${family() ? 'اضغطوا علامة «جاهز للطفل» قبل إعطاء الجهاز للطفل. يفتح القلم التعديل من جديد.' : 'اضغط القفل قبل إعطاء الجهاز للطفل. رمز الفتح هو رمز المعالج.'}</li><li>الصور والجدول محفوظة على هذا الجهاز فقط.</li></ul>
             <div class="who"><b dir="ltr">SLP. AhmadGhanem</b><a href="https://wa.me/963988451245" target="_blank" rel="noopener" aria-label="واتساب">${svg('<path d="M4 20l1.300-3.900A8 8 0 1 1 8 19z"/><path d="M9.200 9.300c.3 2 1.600 3.400 3.600 4.100l1.100-1.100 1.800.8-.4 1.600c-3.400.2-6.600-3-6.400-6.400l1.600-.4.8 1.800z"/>')}</a><a href="https://ahmadghanem-slp.pages.dev" target="_blank" rel="noopener" aria-label="الموقع">${svg('<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.500 2.500 2.500 14.500 0 17M12 3.500c-2.500 2.500-2.500 14.500 0 17"/>')}</a></div>`; sm.showModal();
     }
     sm.addEventListener('click', e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.sm) return sm.close();
@@ -162,13 +169,13 @@
     // ---- The page ----
     function render() {
         document.body.classList.toggle('locked', !st.open);
-        const l = $('#lock'); l.innerHTML = svg(st.open ? I.open : I.lock); l.classList.toggle('on', st.open); l.setAttribute('aria-label', st.open ? 'قفل للطفل' : 'فتح للمعالج'); l.title = l.getAttribute('aria-label');
+        const l = $('#lock'), [icon, name] = family() ? (st.open ? [I.check, 'جاهز للطفل'] : [I.pen, 'تعديل، للأهل']) : st.open ? [I.open, 'قفل للطفل'] : [I.lock, 'فتح للمعالج']; l.innerHTML = svg(icon); l.classList.toggle('on', st.open); l.setAttribute('aria-label', name); l.title = l.getAttribute('aria-label');
         for (const k of ['schedule', 'tokens']) { $('#' + k).hidden = st.tab !== k; $(`[data-tab="${k}"]`).setAttribute('aria-current', st.tab === k ? 'page' : 'false'); }
         st.tab === 'schedule' ? schedule() : tokens();
     }
     document.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b || b.closest('dialog')) return; const d = b.dataset;
-        if (b.id === 'lock') { if (st.open) { st.open = false; save(); return render(); } return codeWindow(); }
+        if (b.id === 'lock') { if (st.open) { st.open = false; save(); return render(); } return family() ? sumWindow() : codeWindow(); }
         if (b.id === 'about-btn') return aboutWindow();
         if (d.tab) { S.hush(); st.tab = d.tab; save(); return render(); }
         if (d.word) return word(d.word);
