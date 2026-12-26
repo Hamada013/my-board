@@ -198,5 +198,9 @@
         const hash = location.hash.slice(1); if (hash === 'tokens' || hash === 'schedule') st.tab = hash;
         render(); if (st.photos.length) { await P.load(st.photos.map(p => p.id)); if (!pk.open && !sm.open) render(); }
     })();
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});   // an update waits for the next launch
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {   // «نسخة جديدة»: the card asks, or the update waits for the next launch
+        let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); had = true; });
+        const offer = () => { if (reg.waiting && navigator.serviceWorker.controller) UpdateNote.offer(() => reg.waiting ? reg.waiting.postMessage('ACTIVATE') : location.reload()); }, follow = w => w?.addEventListener('statechange', () => { if (w.state === 'installed') offer(); });
+        offer(); follow(reg.installing); reg.addEventListener('updatefound', () => follow(reg.installing)); document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
 })();
