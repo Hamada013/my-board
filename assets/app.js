@@ -16,7 +16,7 @@
     const CARDS = new Map([...GROUPS.flatMap(g => g.cards), ...TOKENS].map(c => [c.id, c]));
     let st = { open: true, tab: 'schedule', steps: [...READY], done: 0, look: 'strip', n: 5, v: 0, tlook: 'slots', token: 'c38_2', sound: 'bell', reward: null, photos: [], saved: [] };
     try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* first time */ }
-    const family = () => !!window.SuiteChild?.family;
+    const family = () => !!window.SuiteChild?.family, pro = () => !!window.SuiteChild?.pro;
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode */ } };
     const photo = id => st.photos.find(p => p.id === id), known = id => CARDS.has(id) || !!photo(id), nameOf = id => CARDS.get(id)?.name || photo(id)?.name || '';
     const src = id => id.startsWith('p_') ? P.url(id) || '' : id.startsWith('a_') ? `assets/apps/${id.slice(2)}.webp` : `assets/cards/${id}.webp`;
@@ -169,13 +169,13 @@
     // ---- The page ----
     function render() {
         document.body.classList.toggle('locked', !st.open);
-        const l = $('#lock'), [icon, name] = family() ? (st.open ? [I.check, 'جاهز للطفل'] : [I.pen, 'تعديل، للأهل']) : st.open ? [I.open, 'قفل للطفل'] : [I.lock, 'فتح للمعالج']; l.innerHTML = svg(icon); l.classList.toggle('on', st.open); l.setAttribute('aria-label', name); l.title = l.getAttribute('aria-label');
+        const l = $('#lock'), [icon, name] = family() || pro() ? (st.open ? [I.check, 'جاهز للطفل'] : [I.pen, pro() ? 'تعديل' : 'تعديل، للأهل']) : st.open ? [I.open, 'قفل للطفل'] : [I.lock, 'فتح للمعالج']; l.innerHTML = svg(icon); l.classList.toggle('on', st.open); l.setAttribute('aria-label', name); l.title = l.getAttribute('aria-label');
         for (const k of ['schedule', 'tokens']) { $('#' + k).hidden = st.tab !== k; $(`[data-tab="${k}"]`).setAttribute('aria-current', st.tab === k ? 'page' : 'false'); }
         st.tab === 'schedule' ? schedule() : tokens();
     }
     document.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b || b.closest('dialog')) return; const d = b.dataset;
-        if (b.id === 'lock') { if (st.open) { st.open = false; save(); return render(); } return family() ? sumWindow() : codeWindow(); }
+        if (b.id === 'lock') { if (st.open) { st.open = false; save(); return render(); } if (pro()) { st.open = true; save(); return render(); } return family() ? sumWindow() : codeWindow(); }
         if (b.id === 'about-btn') return aboutWindow();
         if (d.tab) { S.hush(); st.tab = d.tab; save(); return render(); }
         if (d.word) return word(d.word);
